@@ -111,6 +111,10 @@ if (watchMode && (serveMode || !hasOpt('still'))) { console.error('--watch requi
 if (serveMode || watchMode) process.env.CLAY_SCULPT_CACHE ??= '1';
 const scenePath = serveMode ? null : path.resolve(args[0]);
 if (!serveMode && !fs.existsSync(scenePath)) { console.error(`Scene file not found: ${scenePath}`); process.exit(1); }
+if (!serveMode && fs.statSync(scenePath).isDirectory()) {
+  console.error(`Scene path is a directory, not a scene file: ${scenePath}`);
+  process.exit(1);
+}
 
 const SIZES = { hd: [1280, 720], fullhd: [1920, 1080], '4k': [3840, 2160], square: [1080, 1080], post: [1080, 1350], reel: [1080, 1920], small: [640, 360] };
 function parseSize(val) {
@@ -505,6 +509,10 @@ if (serveMode) {
 }
 
 const mod = await import(pathToFileURL(scenePath).href);
+if (typeof mod.build !== 'function') {
+  console.error(`Not a claymation scene: ${scenePath}. A scene must export function build(ctx).`);
+  process.exit(1);
+}
 const base = { ...DEFAULT_META, ...(mod.meta || {}) };
 const sizeArg = opt('size', null);
 const [W, H] = sizeArg ? parseSize(sizeArg) : parseSize(base.size);
