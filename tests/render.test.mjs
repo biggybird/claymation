@@ -26,6 +26,26 @@ const render = (scene, ...args) => execFileSync(
   { encoding: 'utf8', stdio: 'pipe' },
 );
 const bunny = path.join(skill, 'assets/scenes/bunny.js');
+test('a file without build() and a directory both give one clear scene error', () => {
+  const noBuild = path.join(tmp, 'not-a-scene.mjs');
+  fs.writeFileSync(noBuild, 'export const meta = { seconds: 1 };\\n');
+
+  for (const [target, expected] of [
+    [noBuild, /Not a claymation scene: .*not-a-scene\\.mjs.*export function build\\(ctx\\)/],
+    [tmp, /Scene path is a directory, not a scene file:/],
+  ]) {
+    let err;
+    try {
+      render(target, '--still', '0', '--out', path.join(tmp, 'invalid-scene'));
+    } catch (e) {
+      err = e;
+    }
+    assert.ok(err, `expected ${target} to fail`);
+    assert.equal(err.status, 1);
+    assert.match(err.stderr, expected);
+  }
+});
+
 
 test('--nolens renders tone-mapped sRGB brightness, not dark linear values', () => {
   const withLens = path.join(tmp, 'with-lens'), noLens = path.join(tmp, 'no-lens');
