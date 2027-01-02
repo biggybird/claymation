@@ -569,8 +569,10 @@ export function build({ kit, scene, camera, aspect }) {
     ]) {
       const rErr = await ask(badReq);
       assert.equal(rErr.ok, false);
-      if (badReq.scene === tmp || badReq.scene.endsWith('serve-no-build.mjs')) {
-        assert.match(rErr.error, /A scene must export function build\(ctx\)\./);
+      if (badReq.scene === tmp) {
+        assert.equal(rErr.error, `Scene path is a directory, not a scene file: ${tmp}. A scene must export function build(ctx).`);
+      } else if (badReq.scene.endsWith('serve-no-build.mjs')) {
+        assert.equal(rErr.error, `Not a claymation scene: ${badReq.scene}. A scene must export function build(ctx).`);
       }
     }
 
