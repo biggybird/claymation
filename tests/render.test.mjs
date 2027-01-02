@@ -551,7 +551,7 @@ export function build({ kit, scene, camera, aspect }) {
     assert.notDeepEqual(fixedPx1, fixedPx2, '--serve reload reflects edited scene');
 
     // Invalid requests return ok:false without killing the server.
-    fs.writeFileSync(path.join(tmp, 'serve-no-build.mjs'), 'export const meta = {};\\n');
+    fs.writeFileSync(path.join(tmp, 'serve-no-build.mjs'), 'export const meta = {};\n');
     for (const badReq of [
       { scene: path.join(tmp, 'missing.js'), out: path.join(tmp, 'nope') },
       { scene: tmp, out: path.join(tmp, 'nope') },
@@ -570,7 +570,7 @@ export function build({ kit, scene, camera, aspect }) {
       const rErr = await ask(badReq);
       assert.equal(rErr.ok, false);
       if (badReq.scene === tmp || badReq.scene.endsWith('serve-no-build.mjs')) {
-        assert.match(rErr.error, /A scene must export function build\\(ctx\\)\\./);
+        assert.match(rErr.error, /A scene must export function build\(ctx\)\./);
       }
     }
 
