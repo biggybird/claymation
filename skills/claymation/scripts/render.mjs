@@ -940,6 +940,8 @@ if (still != null) {
       let nextStage = null;
       try {
         const tw0 = performance.now();
+        const sceneStat = fs.statSync(scenePath);
+        if (sceneStat.isDirectory()) throw new Error(`Scene path is a directory, not a scene file: ${scenePath}. A scene must export function build(ctx).`);
         const nextMod = await import(`${pathToFileURL(scenePath).href}?v=${++ver}`);
         if (typeof nextMod.build !== 'function') throw new Error(`Not a claymation scene: ${scenePath}. A scene must export function build(ctx).`);
         const nextBase = { ...DEFAULT_META, ...(nextMod.meta || {}) };
