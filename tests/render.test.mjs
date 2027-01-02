@@ -28,10 +28,10 @@ const render = (scene, ...args) => execFileSync(
 const bunny = path.join(skill, 'assets/scenes/bunny.js');
 test('a file without build() and a directory both give one clear scene error', () => {
   const noBuild = path.join(tmp, 'not-a-scene.mjs');
-  fs.writeFileSync(noBuild, 'export const meta = { seconds: 1 };\\n');
+  fs.writeFileSync(noBuild, 'export const meta = { seconds: 1 };\n');
 
   for (const [target, expected] of [
-    [noBuild, /Not a claymation scene: .*not-a-scene\\.mjs.*export function build\\(ctx\\)/],
+    [noBuild, /Not a claymation scene: .*not-a-scene\.mjs.*export function build\(ctx\)/],
     [tmp, /Scene path is a directory, not a scene file:/],
   ]) {
     let err;
