@@ -112,7 +112,7 @@ if (serveMode || watchMode) process.env.CLAY_SCULPT_CACHE ??= '1';
 const scenePath = serveMode ? null : path.resolve(args[0]);
 if (!serveMode && !fs.existsSync(scenePath)) { console.error(`Scene file not found: ${scenePath}`); process.exit(1); }
 if (!serveMode && fs.statSync(scenePath).isDirectory()) {
-  console.error(`Scene path is a directory, not a scene file: ${scenePath}`);
+  console.error(`Scene path is a directory, not a scene file: ${scenePath}. A scene must export function build(ctx).`);
   process.exit(1);
 }
 
@@ -358,16 +358,19 @@ if (serveMode) {
       const sp = path.resolve(req.scene);
       if (!fs.existsSync(sp)) throw new Error(`Scene file not found: ${sp}`);
       const st = fs.statSync(sp);
+      if (st.isDirectory()) throw new Error(`Scene path is a directory, not a scene file: ${sp}. A scene must export function build(ctx).`);
       const statKey = `${st.mtimeMs}:${st.ctimeMs}:${st.size}:${st.ino}`;
       let cached = modCache.get(sp);
       if (!cached || cached.statKey !== statKey || req.reload) {
         // Always append a unique query token so a failed first import never poisons Node's bare-URL ESM cache.
         const url = `${pathToFileURL(sp).href}?v=${++importSeq}`;
         const mod = await import(url);
+        if (typeof mod.build !== 'function') throw new Error(`Not a claymation scene: ${sp}. A scene must export function build(ctx).`);
         cached = { statKey, mod };
         modCache.set(sp, cached);
       }
       const mod = cached.mod;
+      if (typeof mod.build !== 'function') throw new Error(`Not a claymation scene: ${sp}. A scene must export function build(ctx).`);
       const base = { ...DEFAULT_META, ...(mod.meta || {}) };
       const [W, H] = req.size != null ? parseSize(req.size) : (defaultSize ?? parseSize(base.size));
       if (!(Number.isInteger(W) && Number.isInteger(H) && W > 0 && H > 0)) throw new Error(`Invalid size ${req.size ?? base.size}`);
@@ -938,6 +941,7 @@ if (still != null) {
       try {
         const tw0 = performance.now();
         const nextMod = await import(`${pathToFileURL(scenePath).href}?v=${++ver}`);
+        if (typeof nextMod.build !== 'function') throw new Error(`Not a claymation scene: ${scenePath}. A scene must export function build(ctx).`);
         const nextBase = { ...DEFAULT_META, ...(nextMod.meta || {}) };
         renderer.setRenderTarget(null);
         renderer.setClearColor(0x000000, 1);
